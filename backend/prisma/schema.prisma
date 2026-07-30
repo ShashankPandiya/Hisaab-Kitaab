@@ -1,0 +1,52 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("EMPLOYEE") // "ADMIN" | "EMPLOYEE"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Employee {
+  id            String   @id @default(uuid())
+  employeeCode  String   @unique // e.g. "EMP-1001"
+  fullName      String
+  email         String   @unique
+  phone         String
+  department    String
+  designation   String
+  joiningDate   DateTime
+  salary        Float
+  address       String
+  profilePhoto  String?
+  status        String   @default("Active") // "Active" | "Inactive"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  attendances   Attendance[]
+}
+
+model Attendance {
+  id             String    @id @default(uuid())
+  employeeId     String
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  checkInTime    DateTime
+  checkOutTime   DateTime?
+  workingHours   Float?
+  attendanceDate DateTime  // Date normalized to UTC midnight
+  status         String    // "Present" | "Late" | "Half Day" | "Absent"
+  remarks        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([employeeId, attendanceDate])
+}
